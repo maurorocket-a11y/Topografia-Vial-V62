@@ -1,0 +1,4 @@
+const CACHE='topografia-v62-offline-01', URL_APP=new URL('v62-integracion-01.html',self.registration.scope).href;
+self.addEventListener('install',e=>e.waitUntil((async()=>{const r=await fetch(URL_APP,{cache:'reload'});if(!r.ok||!(await r.clone().text()).includes('topografia-v62-integrated-01'))throw Error('App no disponible');await (await caches.open(CACHE)).put(URL_APP,r);await self.skipWaiting()})()));
+self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
+self.addEventListener('fetch',e=>{if(e.request.method!=='GET'||e.request.url!==URL_APP)return;e.respondWith((async()=>{const c=await caches.open(CACHE);try{const r=await fetch(e.request,{cache:'no-store'});if(r.ok&&(await r.clone().text()).includes('topografia-v62-integrated-01')){await c.put(URL_APP,r.clone());return r}}catch{}return await c.match(URL_APP)||Response.error()})())});
